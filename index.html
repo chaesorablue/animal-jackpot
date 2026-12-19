@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>🎰 애니멀 잭팟 · 사진으로 뽑는 동물상 슬롯머신 (재미용)</title>
+  <meta name="description" content="셀카 한 장으로 돌리는 50종 동물상 슬롯머신! 공룡상·사마귀상·전설의 두부상까지. 사진은 기기 밖으로 나가지 않아요. 재미로 보는 테스트." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="🎰 애니멀 잭팟 · 나는 무슨 상이 터질까?" />
+  <meta property="og:description" content="셀카 한 장으로 돌리는 50종 동물상 슬롯머신. 전설의 식물상에 도전! (재미용)" />
+  <meta property="og:url" content="https://chaesorablue.github.io/animal-jackpot/" />
+  <meta property="og:image" content="https://chaesorablue.github.io/animal-jackpot/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://chaesorablue.github.io/animal-jackpot/og.png" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-navy: #0b1021;
+      --gold: #fbbf24;
+      --orange: #f97316;
+      --emerald: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: var(--bg-navy);
+      background-image:
+        radial-gradient(circle at 18% 10%, rgba(249, 115, 22, 0.18), transparent 44%),
+        radial-gradient(circle at 84% 85%, rgba(251, 191, 36, 0.13), transparent 46%);
+      color: #f8fafc;
+      min-height: 100dvh;
+      padding-top: calc(12px + env(safe-area-inset-top));
+      padding-bottom: calc(150px + env(safe-area-inset-bottom));
+    }
+
+    .font-arcade {
+      font-family: 'Black Han Sans', 'Noto Sans KR', sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    .neon-title {
+      text-shadow:
+        0 0 10px rgba(251, 191, 36, 0.85),
+        0 0 22px rgba(249, 115, 22, 0.7),
+        0 3px 0 #7c2d12;
+    }
+
+    .casino-frame {
+      background: linear-gradient(180deg, #1a223e 0%, #0f152a 100%);
+      border: 3px solid var(--gold);
+      box-shadow:
+        0 0 22px rgba(249, 115, 22, 0.42),
+        inset 0 0 24px rgba(0, 0, 0, 0.82);
+    }
+
+    .marquee-bulb {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 7px #fbbf24, 0 0 12px #f97316;
+      animation: bulbBlink 1s infinite alternate;
+      flex-shrink: 0;
+    }
+    .marquee-bulb:nth-child(even) {
+      animation-delay: 0.5s;
+      background: #fb923c;
+    }
+    @keyframes bulbBlink {
+      0% { opacity: 0.35; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1.15); }
+    }
+
+    /* Compact Mobile Slot Machine Reel Window */
+    .reel-window {
+      height: 104px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #060913 0%, #19223d 22%, #19223d 78%, #060913 100%);
+      border: 2px solid rgba(251, 191, 36, 0.65);
+      box-shadow: inset 0 10px 16px rgba(0,0,0,0.85), inset 0 -10px 16px rgba(0,0,0,0.85);
+      position: relative;
+    }
+
+    .reel-strip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      will-change: transform;
+    }
+
+    .reel-tile {
+      height: 104px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 4px;
+    }
+
+    .reel-blur .reel-tile {
+      filter: blur(1.4px);
+    }
+
+    /* Side Lever */
+    .lever-track {
+      width: 12px;
+      height: 86px;
+      background: linear-gradient(90deg, #334155, #94a3b8, #1e293b);
+      border-radius: 999px;
+      position: relative;
+      border: 1px solid #475569;
+    }
+
+    .lever-arm {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 7px;
+      height: 42px;
+      background: linear-gradient(90deg, #cbd5e1, #f8fafc, #64748b);
+      border-radius: 999px;
+      transform-origin: bottom center;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .lever-knob {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fca5a5, #ef4444 55%, #991b1b 100%);
+      border: 2px solid #fbbf24;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.85);
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .lever-pulled .lever-arm {
+      transform: translateX(-50%) translateY(32px) scaleY(0.7);
+    }
+
+    /* Glowing Spin Button (min-height 52px for thumb tap) */
+    .spin-btn {
+      min-height: 52px;
+      background: linear-gradient(180deg, #fde047 0%, #f97316 65%, #c2410c 100%);
+      border: 2px solid #fef08a;
+      box-shadow:
+        0 5px 0 #7c2d12,
+        0 0 22px rgba(249, 115, 22, 0.65);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .spin-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        0 2px 0 #7c2d12,
+        0 0 14px rgba(249, 115, 22, 0.5);
+    }
+    .spin-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      filter: grayscale(0.2);
+    }
+
+    /* Legendary Banner Pulse */
+    @keyframes legendaryFlash {
+      0%, 100% {
+        box-shadow: 0 0 12px #10b981, 0 0 26px #fbbf24;
+        border-color: #fbbf24;
+      }
+      50% {
+        box-shadow: 0 0 24px #34d399, 0 0 38px #10b981;
+        border-color: #34d399;
+      }
+    }
+    .legendary-banner {
+      animation: legendaryFlash 0.85s infinite;
+    }
+
+    /* Smooth Accordion */
+    .reasons-collapse {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      opacity: 0;
+    }
+    .reasons-collapse.open {
+      max-height: 900px;
+      opacity: 1;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #0f172a; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+
+    /* Bottom Toss Sharelink Affiliate Banner */
+    .toss-ad-glass {
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(49, 130, 246, 0.5);
+      box-shadow: 0 -6px 28px rgba(0, 0, 0, 0.6), 0 0 18px rgba(49, 130, 246, 0.25);
+    }
+    .toss-cta-btn {
+      background: linear-gradient(135deg, #3182F6 0%, #1b64da 100%);
+      box-shadow: 0 4px 12px rgba(49, 130, 246, 0.45);
+    }
+    .toss-cta-btn:active {
+      transform: scale(0.96);
+    }
+
+    .safe-bottom-bar {
+      padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-start px-3">
+  <!-- Fullscreen Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Toast Notification (No alert/confirm) -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 translate-y-2 transition-all duration-300 max-w-[92vw] px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-amber-400/70 text-amber-200 text-xs font-bold shadow-2xl text-center">
+    알림
+  </div>
+
+  <!-- Main Mobile Container (Optimized for 360px ~ 430px) -->
+  <main class="w-full max-w-[430px] flex flex-col gap-3.5">
+
+    <!-- Top Header -->
+    <header class="flex items-center justify-between gap-2 pt-1">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-2xl shadow-lg border border-amber-200/70 shrink-0">
+          🎰
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-arcade text-2xl text-amber-300 neon-title leading-none truncate">애니멀 잭팟</h1>
+          <p class="text-[10px] font-bold tracking-widest text-orange-400 uppercase mt-0.5">ANIMAL JACKPOT</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="openDexBtn" type="button" class="min-h-[42px] px-2.5 rounded-xl bg-slate-800/90 active:bg-slate-700 border border-amber-400/50 text-[11px] font-bold text-amber-200 flex items-center gap-1 shadow-md active:scale-95 transition">
+          <span>📖</span>
+          <span>50종 도감</span>
+        </button>
+        <button id="muteBtn" type="button" aria-label="사운드 켜기/끄기" class="w-[42px] h-[42px] rounded-xl bg-slate-800/90 active:bg-slate-700 border border-slate-600 text-base flex items-center justify-center shadow-md active:scale-95 transition">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- Compact Intro Banner -->
+    <div class="text-center bg-slate-900/80 border border-orange-500/35 rounded-2xl py-2 px-3">
+      <p class="text-xs text-slate-200 font-medium leading-snug">
+        셀카 한 장으로 돌리는 <span class="text-amber-300 font-bold">50종 동물상 슬롯머신</span>!
+        <span class="text-emerald-400 font-bold">전설의 식물상🌿</span>에 도전하세요!
+      </p>
+    </div>
+
+    <!-- STEP 1: Mobile Photo Upload Card -->
+    <section class="bg-[#13192e] border border-slate-700/80 rounded-3xl p-3.5 shadow-xl">
+      <div class="flex items-center justify-between mb-2.5">
+        <span class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">STEP 1 · 내 사진 올리기</span>
+        <span id="photoStatusBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 font-medium">사진 대기 중</span>
+      </div>
+
+      <!-- Tap to open Mobile Gallery / Camera -->
+      <label for="photoInput" class="block cursor-pointer">
+        <div id="uploadBox" class="relative w-full rounded-2xl border-2 border-dashed border-amber-400/50 active:border-amber-300 bg-slate-900/75 p-4 flex flex-col items-center justify-center text-center transition">
+          <!-- Empty State -->
+          <div id="uploadPlaceholder" class="flex flex-col items-center gap-1.5">
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-orange-500/20 to-amber-400/20 border border-amber-400/50 flex items-center justify-center text-3xl shadow-inner">
+              📸
+            </div>
+            <p class="text-sm font-bold text-white mt-0.5">터치해서 셀카 찍기 / 앨범 선택</p>
+            <p class="text-[11px] text-slate-400">같은 사진은 언제 돌려도 같은 결과가 나와요</p>
+          </div>
+
+          <!-- Uploaded Preview State -->
+          <div id="uploadPreviewWrap" class="hidden flex-col items-center gap-2 w-full">
+            <div class="relative">
+              <img id="previewImg" src="" alt="업로드된 셀카" class="w-24 h-24 object-cover rounded-full border-4 border-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.45)]" />
+              <span class="absolute -bottom-1 -right-1 bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-200 shadow">변경</span>
+            </div>
+            <p id="previewCaption" class="text-xs font-bold text-emerald-300">✅ 사진 준비 완료! 이제 레버를 당겨주세요</p>
+          </div>
+        </div>
+        <input id="photoInput" type="file" accept="image/*" class="hidden" />
+      </label>
+
+      <!-- Instant Sample Test Button (min-height 48px) -->
+      <button id="sampleSpinBtn" type="button" class="w-full min-h-[48px] mt-2.5 px-3 rounded-2xl bg-slate-800/95 active:bg-slate-700 border border-amber-400/40 text-amber-200 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+        <span>🎲 샘플로 바로 돌려보기</span>
+      </button>
+
+      <!-- Privacy Note -->
+      <p class="text-[10.5px] text-slate-400 text-center mt-2">
+        🔒 사진은 이 기기 밖으로 나가지 않아요. 어디에도 올리거나 저장하지 않아요.<br>🎲 실제 얼굴 분석이 아닌, 사진 데이터로 뽑는 재미용 슬롯이에요.
+      </p>
+    </section>
+
+    <!-- STEP 2: Compact Mobile Casino Slot Machine -->
+    <section class="casino-frame rounded-3xl p-3.5 pt-4">
+      <!-- Top Marquee Lights -->
+      <div class="flex items-center justify-between px-1 mb-2.5">
+        <span class="marquee-bulb"></span>
+        <span class="marquee-bulb"></span>
+        <span class="text-[10px] font-black tracking-widest text-amber-300 uppercase px-1.5">★ 777 JACKPOT MACHINE ★</span>
+        <span class="marquee-bulb"></span>
+        <span class="marquee-bulb"></span>
+      </div>
+
+      <!-- 3 Reels + Side Lever -->
+      <div class="flex items-center gap-2">
+        <div class="flex-1 grid grid-cols-3 gap-1.5 bg-slate-950/90 p-1.5 rounded-2xl border border-orange-500/40 relative">
+          <!-- Center Payline -->
+          <div class="pointer-events-none absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[2px] bg-gradient-to-r from-transparent via-amber-400/45 to-transparent z-10"></div>
+
+          <div id="reelWindow0" class="reel-window rounded-xl"><div id="reelStrip0" class="reel-strip"></div></div>
+          <div id="reelWindow1" class="reel-window rounded-xl"><div id="reelStrip1" class="reel-strip"></div></div>
+          <div id="reelWindow2" class="reel-window rounded-xl"><div id="reelStrip2" class="reel-strip"></div></div>
+        </div>
+
+        <!-- Clickable Side Lever -->
+        <div id="slotLever" role="button" tabindex="0" aria-label="슬롯 레버 당기기" class="flex flex-col items-center justify-center pl-0.5 cursor-pointer select-none">
+          <div class="lever-track">
+            <div class="lever-arm">
+              <div class="lever-knob"></div>
+            </div>
+          </div>
+          <span class="text-[9px] font-bold text-amber-300 mt-1.5 tracking-tighter">PULL</span>
+        </div>
+      </div>
+
+      <!-- Status Line -->
+      <div id="machineStatus" class="mt-2.5 text-center text-xs font-bold text-amber-200/95 min-h-[20px]">
+        사진을 올리거나 [샘플로 바로 돌려보기]를 눌러보세요! 🎰
+      </div>
+
+      <!-- Big Glowing Spin Button -->
+      <button id="spinBtn" type="button" class="spin-btn w-full mt-2.5 px-4 rounded-2xl text-slate-950 font-black text-base tracking-wide flex items-center justify-center gap-2">
+        <span>🎰 레버 당기기 (SPIN!)</span>
+      </button>
+
+      <!-- Bottom Marquee Lights -->
+      <div class="flex items-center justify-between px-3 mt-3.5">
+        <span class="marquee-bulb"></span>
+        <span class="marquee-bulb"></span>
+        <span class="marquee-bulb"></span>
+        <span class="marquee-bulb"></span>
+        <span class="marquee-bulb"></span>
+        <span class="marquee-bulb"></span>
+      </div>
+    </section>
+
+    <!-- STEP 3 & 4: Result Card -->
+    <section id="resultSection" class="hidden flex-col gap-3">
+
+      <!-- Legendary Plant Special Flashing Banner -->
+      <div id="legendaryBanner" class="hidden legendary-banner rounded-2xl bg-gradient-to-r from-emerald-900/95 via-amber-900/85 to-emerald-900/95 border-2 p-3 text-center">
+        <p class="font-arcade text-lg text-amber-300 tracking-wide">🚨 전설의 히든 잭팟! 🌟</p>
+        <p class="text-[11px] text-emerald-200 font-bold mt-0.5">단톡방에 올리면 100% 난리 나는 초희귀 히든 관상!</p>
+      </div>
+
+      <!-- Comparison Card -->
+      <div class="bg-[#13192e] border-2 border-amber-400/80 rounded-3xl p-3.5 shadow-[0_0_28px_rgba(249,115,22,0.28)]">
+        <!-- Top Row: Badges + Sync Rate -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-3">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="resultTierBadge" class="px-2.5 py-1 rounded-full text-[11px] font-black tracking-wide">🟢 NORMAL</span>
+            <span id="analysisModePill" class="px-2 py-1 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-200 border border-amber-400/40">🎰 사진 뽑기</span>
+            <span id="fixedResultBadge" class="hidden px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/50">🔒 동일 사진 고정 결과</span>
+          </div>
+          <div class="flex items-center gap-1 bg-slate-900/90 px-2.5 py-1 rounded-full border border-amber-400/40">
+            <span class="text-[10px] text-slate-300 font-bold">싱크로율</span>
+            <span id="resultSyncRate" class="text-sm font-black text-amber-300">95%</span>
+          </div>
+        </div>
+
+        <!-- Side-by-side: User Photo vs Winning Character -->
+        <div class="grid grid-cols-2 gap-2.5 items-stretch">
+          <!-- User Photo -->
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-700 p-2 flex flex-col items-center justify-between">
+            <span class="text-[10px] font-bold text-slate-400 mb-1.5">나의 사진</span>
+            <div class="w-full aspect-square rounded-xl overflow-hidden border-2 border-slate-600 bg-slate-800">
+              <img id="resultUserImg" src="" alt="도전자 사진" class="w-full h-full object-cover" />
+            </div>
+            <span id="resultUserLabel" class="text-xs font-bold text-slate-200 mt-1.5">도전자</span>
+          </div>
+
+          <!-- Winning Character Card -->
+          <div id="resultAnimalCard" class="rounded-2xl border-2 border-amber-300/80 p-2 flex flex-col items-center justify-between text-center shadow-lg relative overflow-hidden">
+            <span class="text-[10px] font-black text-white/95 bg-black/30 px-2 py-0.5 rounded-full mb-1.5 z-10">JACKPOT!</span>
+            <div class="w-full aspect-square rounded-xl bg-black/20 backdrop-blur-sm flex items-center justify-center border border-white/25 relative z-10">
+              <span id="resultEmoji" class="text-6xl drop-shadow-lg select-none">🦊</span>
+            </div>
+            <span id="resultName" class="text-sm font-black text-white mt-1.5 drop-shadow z-10">사막여우</span>
+          </div>
+        </div>
+
+        <!-- Sync Rate Bar -->
+        <div class="mt-3">
+          <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
+            <div id="syncBarFill" class="h-full bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 rounded-full transition-all duration-700" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- One-liner -->
+        <div class="mt-3 rounded-2xl bg-amber-500/10 border border-amber-400/35 p-3 text-center">
+          <p id="resultOneLiner" class="text-xs font-bold text-amber-200 leading-relaxed">"날렵하고 영리한 순한 맛 스마트상"</p>
+        </div>
+        <p class="mt-2 text-[11px] text-slate-400 text-center">🎲 재미로 보는 결과예요. 실제 얼굴 분석이 아니에요.</p>
+
+        <!-- Toggle 3 Reasons Button (min-height 48px) -->
+        <button id="toggleReasonsBtn" type="button" class="w-full min-h-[48px] mt-3 px-4 rounded-2xl bg-slate-800/95 active:bg-slate-700 border border-amber-400/45 text-amber-200 font-bold text-xs flex items-center justify-between transition">
+          <span>✨ 이 동물상의 매력 포인트 3가지</span>
+          <span id="reasonsChevron" class="transition-transform duration-300">▼</span>
+        </button>
+
+        <!-- Collapsible 3 Reasons + Best Match -->
+        <div id="reasonsCollapse" class="reasons-collapse">
+          <div id="reasonsList" class="flex flex-col gap-2 mt-2.5"></div>
+
+          <div class="mt-2.5 rounded-2xl bg-pink-500/10 border border-pink-400/35 p-3">
+            <p class="text-[10px] font-black text-pink-300 uppercase tracking-wider mb-0.5">💘 나와 찰떡궁합 동물상</p>
+            <p id="resultBestMatch" class="text-xs font-bold text-pink-100 leading-snug"></p>
+          </div>
+        </div>
+
+        <!-- Mobile Action Buttons (min-height 48px each) -->
+        <div class="grid grid-cols-2 gap-2 mt-3.5">
+          <button id="savePosterBtn" type="button" class="min-h-[48px] px-3 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition">
+            <span>📥</span>
+            <span>결과 카드 저장</span>
+          </button>
+          <button id="shareResultBtn" type="button" class="min-h-[48px] px-3 rounded-2xl bg-gradient-to-b from-emerald-400 to-teal-600 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition">
+            <span>📲</span>
+            <span>친구에게 공유</span>
+          </button>
+        </div>
+
+        <button id="retryBtn" type="button" class="w-full min-h-[48px] mt-2 px-4 rounded-2xl bg-slate-800/90 active:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+          <span>🔄 다른 사진으로 다시 도전하기</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-[11px] text-slate-500 py-2 flex flex-col items-center gap-1.5">
+      <p>🎰 ANIMAL JACKPOT · 재미로 보는 테스트예요</p>
+      <p>사진·결과는 어디에도 올라가지 않아요</p>
+      <a href="https://blog.naver.com/jjun0306" target="_blank" rel="noopener" class="min-h-[36px] px-3 flex items-center text-[11px] text-slate-400 underline underline-offset-2">Jo프로의 일상 블로그</a>
+    </footer>
+  </main>
+
+  <!-- 50-Character Encyclopedia Modal -->
+  <div id="dexModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-3">
+    <div class="w-full max-w-[430px] max-h-[84dvh] bg-[#11172b] border-2 border-amber-400/70 rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-3.5 border-b border-slate-700/80 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-black text-amber-300">📖 50종 동물 &amp; 식물 도감</h2>
+          <p id="dexProgressText" class="text-[11px] text-slate-400 mt-0.5">이번 세션 발견: 0 / 50</p>
+        </div>
+        <button id="closeDexBtn" type="button" class="w-10 h-10 rounded-xl bg-slate-800 active:bg-slate-700 text-slate-200 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div id="dexFilterBar" class="flex items-center gap-1.5 px-3 py-2.5 overflow-x-auto custom-scroll border-b border-slate-800">
+        <button data-filter="ALL" class="dex-tab px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950 shrink-0">전체(50)</button>
+        <button data-filter="NORMAL" class="dex-tab px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 shrink-0">🟢 노멀(15)</button>
+        <button data-filter="RARE" class="dex-tab px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 shrink-0">🔵 레어(15)</button>
+        <button data-filter="EPIC" class="dex-tab px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 shrink-0">🟣 에픽(12)</button>
+        <button data-filter="LEGENDARY" class="dex-tab px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 shrink-0">🌿 전설(8)</button>
+      </div>
+
+      <!-- Grid -->
+      <div id="dexContent" class="p-3 grid grid-cols-3 gap-2 overflow-y-auto custom-scroll"></div>
+    </div>
+  </div>
+
+  <!-- Fixed Bottom Toss Sharelink Affiliate Ad Banner -->
+  <aside aria-label="광고" class="fixed bottom-0 left-0 right-0 z-40 px-2.5 pt-1 safe-bottom-bar pointer-events-none flex justify-center">
+    <div class="w-full max-w-[430px] toss-ad-glass rounded-2xl p-2.5 pointer-events-auto">
+      <p class="text-[11px] text-slate-200 leading-snug mb-1.5">✱ 이 포스팅은 토스쇼핑 쉐어링크 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      <a id="tossAdLink" href="https://toss.shopping/_m/drXdjJdy" target="_blank" rel="sponsored noopener noreferrer" class="flex items-center justify-between gap-2 group">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-white/90 flex items-center justify-center text-2xl shrink-0">🐼</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1 mb-0.5">
+              <span class="inline-block px-1.5 py-0.5 rounded-md bg-[#3182F6] text-white text-[10px] font-black tracking-tight">광고 · 토스쇼핑</span>
+            </div>
+            <p id="tossAdTitle" class="text-xs font-bold text-white truncate">동물상 뽑은 김에, 팬더 마스크팩 🐼</p>
+            <p class="text-[11px] text-slate-300 truncate">캔디걸 코스매틱 동물 마스크팩 팬더 5개입</p>
+          </div>
+        </div>
+        <span class="toss-cta-btn shrink-0 px-2.5 py-2 rounded-xl text-white text-[11px] font-black whitespace-nowrap transition">상품 보기 →</span>
+      </a>
+    </div>
+  </aside>
+
+  <canvas id="helperCanvas" class="hidden"></canvas>
+
+  <script>
+    /*************************************************************************
+     * 1. COMPLETE 50-CHARACTER ROSTER (15 NORMAL, 15 RARE, 12 EPIC, 8 LEGENDARY)
+     *************************************************************************/
+    const CHARACTERS = [
+      // NORMAL (15)
+      { id: 1, name: "골든리트리버", tier: "NORMAL", emoji: "🐕", bgGradient: "linear-gradient(135deg, #f59e0b, #b45309)", subtitle: "세상 무해한 순둥이 대형견 호감상", compatibleMatch: "러시안 블루 🐱 — 시크함과 순둥함이 만나면 완벽한 밸런스!", defaultReasons: ["눈꼬리가 부드럽게 내려가 있어 첫인상부터 경계심이 사르르 녹아요.", "웃을 때 입매가 시원하게 올라가 주변까지 기분 좋게 만드는 에너지가 있어요.", "어디서든 믿고 의지할 수 있을 것 같은 듬직하고 선한 분위기가 닮았어요."] },
+      { id: 2, name: "웰시코기", tier: "NORMAL", emoji: "🐶", bgGradient: "linear-gradient(135deg, #fb923c, #c2410c)", subtitle: "텐션 만렙! 단톡방 분위기메이커 인싸상", compatibleMatch: "수달 🦦 — 둘이 만나면 하루 종일 웃음이 끊이질 않아요!", defaultReasons: ["반짝반짝 호기심 가득한 눈빛에서 타고난 인싸 기질이 엿보여요.", "생기 넘치는 표정과 또렷한 이목구비가 웰시코기 특유의 발랄함과 찰떡이에요.", "가만히 있어도 주변 사람들을 끌어당기는 유쾌하고 친근한 아우라가 있어요."] },
+      { id: 3, name: "시바견", tier: "NORMAL", emoji: "🐕‍🦺", bgGradient: "linear-gradient(135deg, #eab308, #a16207)", subtitle: "은근한 고집과 반전 애교의 츤데레 매력", compatibleMatch: "치즈태비 고양이 🐈 — 서로 마이웨이 존중하는 환상의 콤비!", defaultReasons: ["살짝 올라간 눈매와 단정한 입매에서 시바견 특유의 쿨한 츤데레 포스가 느껴져요.", "볼라인이 깔끔하면서도 정감 있어 멍때릴 때조차 귀여운 매력이 살아있어요.", "겉으로는 무심한 척하지만 친해지면 누구보다 의리 있는 타입의 관상이에요."] },
+      { id: 4, name: "치즈태비 고양이", tier: "NORMAL", emoji: "🐈", bgGradient: "linear-gradient(135deg, #f97316, #ea580c)", subtitle: "느긋하고 여유로운 집사 조련사", compatibleMatch: "골든리트리버 🐕 — 무조건적인 사랑을 듬뿍 받을 최고의 궁합!", defaultReasons: ["나른하면서도 또렷한 눈빛이 햇볕 아래 식빵 굽는 치즈냥이와 똑 닮았어요.", "부드러운 얼굴선 덕분에 도도함보다는 포근하고 친근한 고양이 무드가 강해요.", "말하지 않아도 원하는 걸 척척 얻어내는 묘한 매력의 소유자예요."] },
+      { id: 5, name: "러시안 블루", tier: "NORMAL", emoji: "🐱", bgGradient: "linear-gradient(135deg, #64748b, #334155)", subtitle: "군더더기 없이 시크한 차도남녀 무드", compatibleMatch: "사막여우 🦊 — 지적인 케미가 폭발하는 세련된 조합!", defaultReasons: ["깔끔하게 정돈된 눈매와 오뚝한 콧대가 도회적이고 세련된 인상을 줘요.", "담백하고 차분한 표정에서 러시안 블루 특유의 우아한 시크함이 느껴져요.", "불필요한 말은 줄이고 핵심만 짚어낼 것 같은 스마트한 분위기가 닮았어요."] },
+      { id: 6, name: "사막여우", tier: "NORMAL", emoji: "🦊", bgGradient: "linear-gradient(135deg, #fbbf24, #d97706)", subtitle: "날렵하고 영리한 순한 맛 스마트상", compatibleMatch: "꽃사슴 🦌 — 맑고 선한 에너지가 시너지를 내는 콤비!", defaultReasons: ["갸름하게 떨어지는 턱선과 정돈된 얼굴 비율이 사막여우의 날렵함과 닮았어요.", "가로로 깔끔하게 뻗은 눈매에서 영리하고 관찰력 좋은 눈빛이 빛나요.", "여우상 특유의 센 느낌 대신 호감 가는 깔끔·스마트한 분위기가 중심을 잡아요."] },
+      { id: 7, name: "꽃사슴", tier: "NORMAL", emoji: "🦌", bgGradient: "linear-gradient(135deg, #d97706, #78350f)", subtitle: "맑고 깊은 눈망울의 청순 호감상", compatibleMatch: "반달가슴곰 🐻 — 든든하게 지켜줄 최고의 케미!", defaultReasons: ["맑고 깊은 눈동자가 보는 사람의 마음을 편안하게 만드는 힘이 있어요.", "선이 곱고 단정한 얼굴형 덕분에 전체적으로 우아하고 선한 인상을 줘요.", "주변에 화를 내기보다 부드럽게 배려할 것 같은 청량한 분위기가 닮았어요."] },
+      { id: 8, name: "다람쥐", tier: "NORMAL", emoji: "🐿️", bgGradient: "linear-gradient(135deg, #ea580c, #9a3412)", subtitle: "야무지고 부지런한 볼빵빵 에너지", compatibleMatch: "햄스터 🐹 — 둘이 모이면 귀여움으로 지구 정복!", defaultReasons: ["동글동글 생기 있는 눈매와 야무진 입매가 도토리 모으는 다람쥐 같아요.", "표정에 활력이 넘쳐서 어떤 일이든 척척 해낼 것 같은 부지런함이 느껴져요.", "작은 것 하나도 알뜰하게 챙길 것 같은 사랑스럽고 야무진 바이브예요."] },
+      { id: 9, name: "햄스터", tier: "NORMAL", emoji: "🐹", bgGradient: "linear-gradient(135deg, #fcd34d, #d97706)", subtitle: "소중하고 바쁜 호주머니 속 귀요미", compatibleMatch: "다람쥐 🐿️ — 간식 취향까지 찰떡일 운명의 짝꿍!", defaultReasons: ["동그랗고 순한 얼굴선이 보는 순간 보호본능을 자극하는 귀요미 관상이에요.", "초롱초롱한 눈빛이 해바라기씨를 발견한 햄스터처럼 반짝거려요.", "은근히 자기만의 루틴이 확실하고 바쁘게 움직이는 반전 매력이 있어요."] },
+      { id: 10, name: "황제펭귄", tier: "NORMAL", emoji: "🐧", bgGradient: "linear-gradient(135deg, #0284c7, #1e3a8a)", subtitle: "근엄한 듯 뒤뚱뒤뚱 반전 매력의 정석", compatibleMatch: "북극곰 🐻‍❄️ — 쿨하고 든든한 남극·북극 최강 연합!", defaultReasons: ["단정하고 깔끔한 이목구비에서 황제펭귄 특유의 격식 있는 포스가 느껴져요.", "진지한 표정 뒤에 숨어있는 엉뚱하고 귀여운 반전 매력이 포인트예요.", "어려운 상황에서도 묵묵히 자기 자리를 지키는 단단한 멘탈의 관상이에요."] },
+      { id: 11, name: "랫서판다", tier: "NORMAL", emoji: "🐼", bgGradient: "linear-gradient(135deg, #dc2626, #7f1d1d)", subtitle: "화내려고 두 팔 벌려도 귀여운 타입", compatibleMatch: "쿼카 🦘 — 웃음 지수 200% 상승하는 힐링 조합!", defaultReasons: ["부드럽고 동글동글한 인상이 아무리 진지해도 결국 귀엽게 보이게 만들어요.", "표정이 풍부해서 기분이 얼굴에 그대로 드러나는 솔직한 매력이 있어요.", "주변 사람들에게 무장해제 미소를 선사하는 타고난 힐링 캐릭터예요."] },
+      { id: 12, name: "수달", tier: "NORMAL", emoji: "🦦", bgGradient: "linear-gradient(135deg, #0d9488, #115e59)", subtitle: "장난기 가득! 손재주 좋은 인싸 캐릭터", compatibleMatch: "돌고래 🐬 — 물 만난 듯 텐션 폭발하는 최고의 친구!", defaultReasons: ["반짝이는 눈매와 장난기 어린 입꼬리가 수달의 천진난만함과 똑 닮았어요.", "매끈하고 동글한 얼굴형 덕분에 동안 소리를 자주 들을 관상이에요.", "새로운 놀이나 맛집을 누구보다 빠르게 찾아내는 호기심 대장 바이브예요."] },
+      { id: 13, name: "반달가슴곰", tier: "NORMAL", emoji: "🐻", bgGradient: "linear-gradient(135deg, #78350f, #451a03)", subtitle: "듬직하고 포근한 모두의 든든한 버팀목", compatibleMatch: "롭이어 토끼 🐰 — 포근하게 감싸줄 완벽한 힐링 궁합!", defaultReasons: ["안정감 있는 얼굴 비율과 여유로운 눈빛이 듬직한 신뢰감을 줘요.", "쉽게 흔들리지 않는 차분한 표정에서 큰 그릇의 여유가 느껴져요.", "친구들의 고민을 묵묵히 들어주고 해결해 줄 것 같은 포근한 매력이에요."] },
+      { id: 14, name: "롭이어 토끼", tier: "NORMAL", emoji: "🐰", bgGradient: "linear-gradient(135deg, #f472b6, #be185d)", subtitle: "순하고 감성적인 몽글몽글 무드", compatibleMatch: "반달가슴곰 🐻 — 서로에게 가장 편안한 안식처가 돼요!", defaultReasons: ["순하고 부드러운 눈매가 감성적이고 따뜻한 내면을 그대로 보여줘요.", "전체적으로 선이 여리고 깔끔해 보호해 주고 싶은 청순한 분위기가 있어요.", "조용하지만 섬세한 센스로 주변을 감동시키는 다정한 관상이에요."] },
+      { id: 15, name: "병아리", tier: "NORMAL", emoji: "🐥", bgGradient: "linear-gradient(135deg, #facc15, #ca8a04)", subtitle: "뽀짝뽀짝! 보기만 해도 미소 지어지는 귀요미", compatibleMatch: "골든리트리버 🐕 — 세상에서 제일 무해한 조합!", defaultReasons: ["오밀조밀 조화로운 이목구비가 갓 태어난 병아리처럼 상큼하고 밝아요.", "표정에서 뿜어져 나오는 순수한 에너지가 주변의 피로를 싹 날려줘요.", "어디를 가나 막내처럼 예쁨 받고 사랑받을 타고난 애교 관상이에요."] },
+
+      // RARE (15)
+      { id: 16, name: "쿼카", tier: "RARE", emoji: "🦘", bgGradient: "linear-gradient(135deg, #38bdf8, #0369a1)", subtitle: "세상에서 제일 행복한 미소 천사", compatibleMatch: "카피바라 🦫 — 평화롭고 행복한 에너지가 넘쳐흘러요!", defaultReasons: ["입꼬리가 자연스럽게 올라간 표정이 쿼카의 시그니처 행복 미소와 닮았어요.", "볼살과 눈매의 조화가 긍정적이고 밝은 에너지를 뿜어내요.", "같이 있으면 괜히 기분이 좋아지는 인간 비타민 같은 존재예요."] },
+      { id: 17, name: "카피바라", tier: "RARE", emoji: "🦫", bgGradient: "linear-gradient(135deg, #0ea5e9, #1d4ed8)", subtitle: "어떤 상황에서도 초연한 궁극의 평화주의자", compatibleMatch: "세발가락나무늘보 🦥 — 세상에서 제일 느긋한 힐링 듀오!", defaultReasons: ["모든 걸 초월한 듯한 평온한 눈빛이 온천 속 카피바라와 싱크로율 100%예요.", "감정 기복이 크지 않고 안정적인 표정이 주변 사람들을 편안하게 만들어요.", "어떤 동물과도 친해지는 카피바라처럼 누구와도 잘 어울리는 친화력 만렙이에요."] },
+      { id: 18, name: "알파카", tier: "RARE", emoji: "🦙", bgGradient: "linear-gradient(135deg, #818cf8, #4338ca)", subtitle: "엉뚱한 호기심 천국! 매력 부자", compatibleMatch: "미어캣 🦡 — 호기심 폭발! 수다 떨면 밤새는 조합!", defaultReasons: ["동그랗고 맑은 눈빛에 '저건 뭐지?' 하는 엉뚱한 호기심이 서려 있어요.", "부드러운 헤어·얼굴 실루엣이 포슬포슬한 알파카의 귀여움과 닮았어요.", "평범해 보이다가도 한 번씩 터지는 4차원 개그 감각이 매력 포인트예요."] },
+      { id: 19, name: "미어캣", tier: "RARE", emoji: "🦡", bgGradient: "linear-gradient(135deg, #2563eb, #1e40af)", subtitle: "눈치 백단! 촉이 기가 막힌 명탐정", compatibleMatch: "라쿤 🦝 — 머리 회전 빠른 스마트 콤비!", defaultReasons: ["초점이 또렷하고 영민한 눈매가 주변을 스캔하는 미어캣과 똑 닮았어요.", "갸름하고 날렵한 얼굴선에서 민첩하고 센스 있는 분위기가 느껴져요.", "단톡방 눈치 게임이나 트렌드 파악에서 절대 뒤처지지 않는 촉의 달인이에요."] },
+      { id: 20, name: "라쿤", tier: "RARE", emoji: "🦝", bgGradient: "linear-gradient(135deg, #4f46e5, #312e81)", subtitle: "손재주 좋고 잔머리(?) 잘 굴리는 재간둥이", compatibleMatch: "수달 🦦 — 뭐든 뚝딱 만들어내는 금손 듀오!", defaultReasons: ["장난기 있으면서도 영리한 눈빛이 라쿤의 매력적인 마스크와 잘 어울려요.", "다재다능해 보이는 생동감 넘치는 표정이 시선을 확 사로잡아요.", "어려운 문제도 기발한 아이디어로 척척 해결하는 재간둥이 관상이에요."] },
+      { id: 21, name: "수리부엉이", tier: "RARE", emoji: "🦉", bgGradient: "linear-gradient(135deg, #1d4ed8, #172554)", subtitle: "지적이고 깊이 있는 밤샘형 브레인", compatibleMatch: "사막여우 🦊 — 깊은 대화가 통하는 지적 파트너!", defaultReasons: ["크고 깊은 눈매에서 모든 걸 꿰뚫어 보는 듯한 지적인 카리스마가 느껴져요.", "차분하고 진중한 표정이 수리부엉이의 묵직한 존재감과 닮았어요.", "낮보다 밤에 집중력이 폭발하고 아이디어가 샘솟는 올빼미형 인재예요."] },
+      { id: 22, name: "흰머리수리", tier: "RARE", emoji: "🦅", bgGradient: "linear-gradient(135deg, #0369a1, #0c4a6e)", subtitle: "강렬한 눈빛의 타고난 카리스마 리더상", compatibleMatch: "흑표범 🐆 — 압도적인 포스가 만나는 최강 카리스마!", defaultReasons: ["힘 있고 선명한 눈빛과 콧대가 하늘의 제왕 같은 당당함을 보여줘요.", "군더더기 없는 선 굵은 인상이 그룹을 이끄는 리더십을 풍겨요.", "결단력 있고 추진력이 강해 목표를 세우면 끝까지 이뤄내는 관상이에요."] },
+      { id: 23, name: "흑표범", tier: "RARE", emoji: "🐆", bgGradient: "linear-gradient(135deg, #334155, #0f172a)", subtitle: "말없이 압도하는 치명적 시크 아우라", compatibleMatch: "러시안 블루 🐱 — 고품격 시크함이 폭발하는 조합!", defaultReasons: ["깊고 날렵한 눈매에서 범접하기 힘든 세련된 카리스마가 흘러나와요.", "절제된 표정과 매끈한 턱선이 흑표범의 우아하고 강렬한 느낌과 닮았어요.", "조용히 등장해도 시선을 한 몸에 받는 타고난 존재감의 소유자예요."] },
+      { id: 24, name: "북극곰", tier: "RARE", emoji: "🐻‍❄️", bgGradient: "linear-gradient(135deg, #06b6d4, #155e75)", subtitle: "겉은 듬직하고 포근, 속은 쿨한 반전 매력", compatibleMatch: "황제펭귄 🐧 — 깔끔하고 쿨한 베스트 프렌드!", defaultReasons: ["깨끗하고 맑은 피부 톤과 선한 인상이 새하얀 북극곰을 연상시켜요.", "부드러워 보이지만 은근히 단단한 턱선에서 듬직한 반전 매력이 느껴져요.", "평소엔 순둥이지만 필요할 땐 누구보다 쿨하게 결단하는 타입이에요."] },
+      { id: 25, name: "점박이물범", tier: "RARE", emoji: "🦭", bgGradient: "linear-gradient(135deg, #0284c7, #0f172a)", subtitle: "동글동글 보기만 해도 힐링되는 순둥상", compatibleMatch: "돌고래 🐬 — 바다의 힐링 에너지가 두 배!", defaultReasons: ["부드럽고 동글한 얼굴선이 점박이물범 특유의 순하고 귀여운 매력과 닮았어요.", "촉촉하고 맑은 눈망울이 보는 사람의 마음을 무장해제 시켜요.", "주변에 적을 만들지 않는 둥글둥글하고 원만한 성격의 관상이에요."] },
+      { id: 26, name: "돌고래", tier: "RARE", emoji: "🐬", bgGradient: "linear-gradient(135deg, #22d3ee, #0284c7)", subtitle: "청량감 100%! 스마트한 분위기메이커", compatibleMatch: "웰시코기 🐶 — 에너지가 넘쳐흐르는 최강 인싸 듀오!", defaultReasons: ["시원시원한 이목구비와 밝은 표정이 푸른 바다를 가르는 돌고래처럼 청량해요.", "영리함과 유쾌함이 동시에 느껴지는 눈빛이 매력 포인트예요.", "어색한 분위기도 3초 만에 화기애애하게 바꾸는 소통 능력자예요."] },
+      { id: 27, name: "고슴도치", tier: "RARE", emoji: "🦔", bgGradient: "linear-gradient(135deg, #6366f1, #3730a3)", subtitle: "겉은 까칠해 보여도 속은 말랑한 겉바속촉", compatibleMatch: "선인장상 🌵 — 서로의 가시 뒤에 숨은 따뜻함을 알아보는 짝꿍!", defaultReasons: ["살짝 경계하는 듯한 또렷한 눈빛 뒤에 엄청난 귀여움이 숨어 있어요.", "처음엔 낯을 가리지만 친해지면 배를 보여주는 겉바속촉 매력의 소유자예요.", "작고 소중한 디테일을 잘 챙기는 섬세한 감성의 관상이에요."] },
+      { id: 28, name: "붉은캥거루", tier: "RARE", emoji: "🦘", bgGradient: "linear-gradient(135deg, #e11d48, #881337)", subtitle: "탄탄하고 에너지 넘치는 반전 피지컬상", compatibleMatch: "흰머리수리 🦅 — 파이팅 넘치는 열정 콤비!", defaultReasons: ["건강하고 활력 넘치는 인상에서 붉은캥거루 특유의 탄탄한 에너지가 느껴져요.", "당당하고 흔들림 없는 시선이 자신감 넘치는 매력을 보여줘요.", "한 번 마음먹으면 누구보다 빠르게 도약하는 추진력 만렙 타입이에요."] },
+      { id: 29, name: "공작새", tier: "RARE", emoji: "🦚", bgGradient: "linear-gradient(135deg, #059669, #0284c7)", subtitle: "어디서든 시선 강탈! 타고난 스타성", compatibleMatch: "해바라기상 🌻 — 화려함과 밝음이 만나는 주인공 조합!", defaultReasons: ["화려하고 또렷한 이목구비가 단번에 시선을 끄는 스타성을 지녔어요.", "자신감 있는 표정과 우아한 분위기가 날개를 펼친 공작새처럼 빛나요.", "패션이나 스타일 감각이 뛰어나 주변에서 센스 있다는 말을 자주 들을 관상이에요."] },
+      { id: 30, name: "공룡상", tier: "RARE", emoji: "🦖", isNew: true, bgGradient: "linear-gradient(135deg, #059669, #1e3a8a)", subtitle: "뚜렷한 이목구비와 강렬한 존재감, 카리스마 넘치는 반전 매력", compatibleMatch: "꽃사슴 🦌 — 강렬함과 청순함이 만나는 최고의 케미!", defaultReasons: ["시원하게 트인 눈매와 입체적인 콧대가 공룡상 특유의 압도적인 존재감을 뿜어내요.", "무표정일 땐 강렬한 카리스마가 느껴지지만 웃으면 순둥해지는 반전 매력이 찰떡이에요.", "어디서든 시선을 단번에 사로잡는 시원시원하고 매력적인 비주얼 관상이에요."] },
+
+      // EPIC (12)
+      { id: 31, name: "티베트여우", tier: "EPIC", emoji: "🦊", bgGradient: "linear-gradient(135deg, #9333ea, #581c87)", subtitle: "만사 귀찮은 찐 현타 표정의 레전드", compatibleMatch: "마눌고양이 😾 — 말없이 눈빛만으로 통하는 영혼의 단짝!", defaultReasons: ["세상 모든 이치를 깨달은 듯한 시니컬하고 담백한 눈빛이 티베트여우 그 자체예요.", "과장 없는 무표정에서 뿜어져 나오는 독보적인 유머 감각이 단톡방을 초토화해요.", "겉으론 귀찮아 보여도 할 건 다 하는 쿨한 능력자 바이브가 숨어 있어요."] },
+      { id: 32, name: "마눌고양이", tier: "EPIC", emoji: "😾", bgGradient: "linear-gradient(135deg, #a855f7, #6b21a8)", subtitle: "근엄·심기 불편 포스인데 묘하게 중독성 甲", compatibleMatch: "티베트여우 🦊 — 둘이 같이 있으면 포스가 우주 최강!", defaultReasons: ["살짝 힘 들어간 눈매와 근엄한 표정이 '나 건드리지 마' 하는 마눌고양이 포스예요.", "카리스마 넘치는 인상인데 볼수록 묘하게 귀엽고 자꾸 쳐다보게 되는 마력이 있어요.", "자기 영역과 취향이 확실한 힙스터 기질의 관상이에요."] },
+      { id: 33, name: "넓적부리황새", tier: "EPIC", emoji: "🦤", bgGradient: "linear-gradient(135deg, #7c3aed, #4c1d95)", subtitle: "가만히 서 있기만 해도 압도적 존재감", compatibleMatch: "수리부엉이 🦉 — 조용하지만 묵직한 지성미 콤비!", defaultReasons: ["흔들림 없는 진지한 시선과 묵직한 아우라가 범상치 않은 존재감을 뽐내요.", "말수보다 행동으로 보여주는 과묵하고 신뢰감 있는 분위기가 닮았어요.", "한 번 보면 절대 잊히지 않는 독보적인 캐릭터성을 지녔어요."] },
+      { id: 34, name: "세발가락나무늘보", tier: "EPIC", emoji: "🦥", bgGradient: "linear-gradient(135deg, #8b5cf6, #5b21b6)", subtitle: "여유 만렙! 세상이 급해도 난 절대 안 급함", compatibleMatch: "카피바라 🦫 — 시간 가는 줄 모르는 극강의 힐링 조합!", defaultReasons: ["편안하게 풀린 눈매와 은은한 미소가 나무늘보의 평화로운 바이브와 100% 일치해요.", "스트레스를 잘 안 받고 '어떻게든 되겠지~' 하는 건강한 멘탈이 얼굴에 쓰여 있어요.", "바쁜 현대사회에서 주변 사람들에게 쉼표가 되어주는 귀한 힐링 캐릭터예요."] },
+      { id: 35, name: "하마", tier: "EPIC", emoji: "🦛", bgGradient: "linear-gradient(135deg, #c026d3, #701a75)", subtitle: "순해 보이지만 알고 보면 숨은 최강 실세", compatibleMatch: "반달가슴곰 🐻 — 듬직함이 두 배가 되는 든든한 연합!", defaultReasons: ["둥글고 푸근한 인상이 첫눈에 엄청난 친근감과 안정감을 줘요.", "평소엔 순하고 느긋해 보이지만 화나면 아무도 못 말리는 숨은 파워의 관상이에요.", "주변 사람들을 넉넉하게 품어주는 대인배 포스가 느껴져요."] },
+      { id: 36, name: "아르마딜로", tier: "EPIC", emoji: "🦔", bgGradient: "linear-gradient(135deg, #9333ea, #3b0764)", subtitle: "방어력 만렙! 자기만의 세계가 확실한 내향인", compatibleMatch: "솔방울상 🌲 — 단단하고 촘촘한 완벽주의자 듀오!", defaultReasons: ["단정하고 흔들림 없는 표정에서 웬만한 일엔 타격받지 않는 단단한 내공이 느껴져요.", "혼자만의 시간을 즐길 줄 아는 독립적이고 알찬 매력이 돋보여요.", "겉으로는 조용하지만 친한 사람에게는 무한 신뢰를 주는 진국 스타일이에요."] },
+      { id: 37, name: "개미핥기", tier: "EPIC", emoji: "🐜", bgGradient: "linear-gradient(135deg, #a21caf, #4a044e)", subtitle: "한 번 보면 못 잊는 독보적 유니크 비주얼", compatibleMatch: "알파카 🦙 — 어디서도 본 적 없는 개성 만점 조합!", defaultReasons: ["남들과 겹치지 않는 유니크한 얼굴 비율과 개성 있는 이목구비가 시선을 끌어요.", "한 가지에 꽂히면 끝까지 파고드는 엄청난 집중력과 덕후 기질이 엿보여요.", "평범함을 거부하는 힙하고 독창적인 감각의 소유자예요."] },
+      { id: 38, name: "맹꽁이", tier: "EPIC", emoji: "🐸", bgGradient: "linear-gradient(135deg, #7e22ce, #3b0764)", subtitle: "정감 가고 푸근한 매력의 친근 페이스", compatibleMatch: "감자상 🥔 — 볼수록 정드는 최고의 호감형 콤비!", defaultReasons: ["동글동글하고 정감 가는 인상이 초면에도 10년 지기 친구 같은 편안함을 줘요.", "복스럽고 선한 표정 덕분에 주변에 항상 좋은 사람들이 모이는 관상이에요.", "은근히 고집 있고 자기 주관이 뚜렷한 반전 매력이 숨어 있어요."] },
+      { id: 39, name: "청개구리", tier: "EPIC", emoji: "🐸", bgGradient: "linear-gradient(135deg, #6d28d9, #10b981)", subtitle: "남들과 반대로 가는 톡톡 튀는 청개구리 매력", compatibleMatch: "시바견 🐕‍🦺 — 츤데레와 청개구리가 만나면 꿀잼 보장!", defaultReasons: ["장난기 가득하고 생기 넘치는 눈빛에서 '난 내 갈 길 간다'는 개성이 느껴져요.", "남들이 A를 고를 때 B를 골라 대박을 터뜨리는 남다른 감각의 소유자예요.", "유쾌하고 재치 있는 입담으로 모임에 활력을 불어넣는 타입이에요."] },
+      { id: 40, name: "도롱뇽", tier: "EPIC", emoji: "🦎", bgGradient: "linear-gradient(135deg, #8b5cf6, #0ea5e9)", subtitle: "촉촉하고 신비로운 4차원 청량 페이스", compatibleMatch: "점박이물범 🦭 — 순하고 맑은 물속 친구들 조합!", defaultReasons: ["맑고 깨끗한 인상과 신비로운 눈빛이 1급수 계곡의 도롱뇽처럼 청량해요.", "어디로 튈지 모르는 순수하고 엉뚱한 매력이 사람들을 빠져들게 만들어요.", "자극적인 것보다 잔잔하고 감성적인 취향을 즐기는 힐링형이에요."] },
+      { id: 41, name: "사마귀상", tier: "EPIC", emoji: "🦗", isNew: true, bgGradient: "linear-gradient(135deg, #16a34a, #581c87)", subtitle: "날렵한 턱선과 예리한 초집중 눈빛, 시선 강탈 카리스마", compatibleMatch: "러시안 블루 🐱 — 시크하고 예리한 감각이 통하는 콤비!", defaultReasons: ["군더더기 없이 날렵하게 떨어지는 V라인 턱선이 사마귀상의 샤프한 매력을 살려줘요.", "초점이 또렷하고 예리한 눈빛에서 남다른 관찰력과 초집중 카리스마가 느껴져요.", "한 번 목표를 정하면 절대 놓치지 않는 승부사 기질의 유니크한 관상이에요."] },
+      { id: 42, name: "주꾸미", tier: "EPIC", emoji: "🐙", bgGradient: "linear-gradient(135deg, #e879f9, #9d174d)", subtitle: "쫄깃·탱글! 알수록 빠져드는 반전 귀여움", compatibleMatch: "수달 🦦 — 탱글탱글 에너지 넘치는 환상의 짝꿍!", defaultReasons: ["생기 있고 탄력 넘치는 표정이 쫄깃탱글한 주꾸미처럼 활기차 보여요.", "순한 인상 속에 의외로 강단 있는 매운맛 승부욕이 숨어 있어요.", "한 번 맛보면 계속 생각나는 중독성 강한 매력으로 단톡방 인기를 독차지해요."] },
+
+      // LEGENDARY / 히든 식물·특수상 (8)
+      { id: 43, name: "더덕상", tier: "LEGENDARY", emoji: "🌿", bgGradient: "linear-gradient(135deg, #10b981, #b45309)", subtitle: "구수하고 쌉싸름한 깊은 매력, 볼수록 진국!", compatibleMatch: "산삼상 🌱 — 산에서 나온 최상급 귀한 인연!", defaultReasons: ["화려하게 꾸미지 않아도 자연스럽게 배어 나오는 깊은 인간미가 더덕의 향기 같아요.", "알면 알수록 구수하고 담백한 진국 매력이 얼굴선에 고스란히 담겨 있어요.", "인스턴트 같은 가벼움보다 오래 곁에 두고 싶은 묵직한 신뢰감의 전설 관상이에요."] },
+      { id: 44, name: "솔방울상", tier: "LEGENDARY", emoji: "🌲", bgGradient: "linear-gradient(135deg, #059669, #78350f)", subtitle: "단단하고 촘촘한 완벽주의자, 은근한 힙함", compatibleMatch: "다람쥐 🐿️ — 숲속에서 제일 잘 어울리는 찰떡 콤비!", defaultReasons: ["이목구비 배치가 빈틈없이 단단하고 조화로워 솔방울의 황금비율을 닮았어요.", "날씨에 따라 오므라들고 펼쳐지는 솔방울처럼 상황 대처 능력이 기가 막혀요.", "은은한 소나무 향기처럼 곁에 있으면 마음이 정화되는 힙한 감성의 소유자예요."] },
+      { id: 45, name: "산삼상", tier: "LEGENDARY", emoji: "🌱", bgGradient: "linear-gradient(135deg, #eab308, #047857)", subtitle: "100년에 한 번 나올까 말까 한 귀한 대박 관상", compatibleMatch: "더덕상 🌿 — 건강과 복이 굴러들어오는 황금 조합!", defaultReasons: ["얼굴 전체에서 뿜어져 나오는 귀티와 맑은 기운이 '심봤다!'를 외치게 만들어요.", "주변 사람들에게 좋은 기운과 행운을 나눠주는 인간 보약 같은 존재예요.", "어디를 가나 귀하게 대접받고 큰 복을 끌어당기는 전설 중의 전설 관상이에요."] },
+      { id: 46, name: "선인장상", tier: "LEGENDARY", emoji: "🌵", bgGradient: "linear-gradient(135deg, #16a34a, #065f46)", subtitle: "겉은 가시 돋쳤지만 속은 촉촉한 찐 츤데레", compatibleMatch: "고슴도치 🦔 — 서로의 마음을 제일 잘 아는 영혼의 단짝!", defaultReasons: ["도도하고 시크한 첫인상 덕분에 쉽게 다가오기 어려워 보이지만 그게 바로 매력이에요.", "척박한 환경에서도 꿋꿋하게 살아남는 강인한 멘탈과 독립심이 표정에 보여요.", "마음을 연 사람에게는 누구보다 촉촉하고 따뜻한 진심을 쏟아주는 반전 츤데레예요."] },
+      { id: 47, name: "두부상", tier: "LEGENDARY", emoji: "🧈", isNew: true, bgGradient: "linear-gradient(135deg, #fef3c7, #d97706)", subtitle: "하얗고 말랑한 순두부 호감형, 볼수록 편안한 매력", compatibleMatch: "공룡상 🦖 — 말랑한 순두부와 강렬한 공룡상의 환상 밸런스!", defaultReasons: ["맑고 깨끗한 피부 톤과 순한 눈매가 보는 순간 마음을 녹이는 순두부 호감형이에요.", "각지지 않고 부드럽게 이어지는 얼굴선 덕분에 어디서나 편안하고 다정한 인상을 줘요.", "자극 없이 담백하지만 매일 보고 싶어지는 중독성 강한 최상급 호감 관상이에요."] },
+      { id: 48, name: "감자상", tier: "LEGENDARY", emoji: "🥔", bgGradient: "linear-gradient(135deg, #d97706, #65a30d)", subtitle: "어디에 넣어도 찰떡인 만능 호감형 캐릭터", compatibleMatch: "골든리트리버 🐕 — 세상에서 제일 편안하고 든든한 짝꿍!", defaultReasons: ["구워도 맛있고 튀겨도 맛있는 감자처럼 어떤 모임에 들어가도 완벽하게 녹아들어요.", "꾸밈없고 담백한 얼굴선에서 엄청난 친근감과 인간적인 매력이 흘러나와요.", "화려한 척하지 않아도 결국 모두가 찾게 되는 대체 불가한 핵심 멤버 관상이에요."] },
+      { id: 49, name: "해바라기상", tier: "LEGENDARY", emoji: "🌻", bgGradient: "linear-gradient(135deg, #facc15, #16a34a)", subtitle: "한 곳만 바라보는 순정파 밝은 에너자이저", compatibleMatch: "쿼카 🦘 — 눈부신 미소로 주변을 환하게 밝히는 듀오!", defaultReasons: ["시원하고 밝은 표정이 태양을 향해 활짝 핀 해바라기처럼 눈부셔요.", "한 번 좋아한 사람이나 일에는 끝까지 진심을 다하는 멋진 순정파 기질이 있어요.", "우울한 분위기도 단번에 환하게 바꿔버리는 압도적인 긍정 에너지의 소유자예요."] },
+      { id: 50, name: "송이버섯상", tier: "LEGENDARY", emoji: "🍄", bgGradient: "linear-gradient(135deg, #f59e0b, #065f46)", subtitle: "은은한 향기처럼 고급스럽고 희소한 매력", compatibleMatch: "산삼상 🌱 — 최고급 귀족 케미가 터지는 전설의 조합!", defaultReasons: ["단정하고 깔끔한 이목구비에서 인위적이지 않은 고급스러운 아우라가 느껴져요.", "인공 재배가 안 되는 송이버섯처럼 흉내 낼 수 없는 독보적인 희소성이 있어요.", "조용하지만 깊은 여운을 남기는 우아하고 품격 있는 전설의 관상이에요."] }
+    ];
+
+    const TIER_META = {
+      NORMAL:    { label: "🟢 NORMAL",       badgeClass: "bg-emerald-500/20 text-emerald-300 border border-emerald-400/50", color: "#34d399" },
+      RARE:      { label: "🔵 RARE",         badgeClass: "bg-sky-500/20 text-sky-300 border border-sky-400/50",             color: "#38bdf8" },
+      EPIC:      { label: "🟣 EPIC",         badgeClass: "bg-purple-500/20 text-purple-300 border border-purple-400/50",    color: "#c084fc" },
+      LEGENDARY: { label: "🌟 LEGENDARY 🌿", badgeClass: "bg-gradient-to-r from-amber-500/30 to-emerald-500/30 text-amber-200 border border-amber-300", color: "#fbbf24" }
+    };
+
+    /*************************************************************************
+     * 2. STATE & DOM ELEMENTS
+     *************************************************************************/
+    const PHOTO_CACHE_KEY = "animal_jackpot_photo_cache_v3";
+        let uploadedImageBase64 = null;
+    let uploadedImageDataUrl = null;
+    let uploadedImageHash = "";
+    let isSampleMode = false;
+    let isSpinning = false;
+    let isMuted = false;
+    let currentResult = null;
+    let currentDexFilter = "ALL";
+    const discoveredIds = new Set();
+
+    const photoInput = document.getElementById("photoInput");
+    const uploadBox = document.getElementById("uploadBox");
+    const uploadPlaceholder = document.getElementById("uploadPlaceholder");
+    const uploadPreviewWrap = document.getElementById("uploadPreviewWrap");
+    const previewImg = document.getElementById("previewImg");
+    const previewCaption = document.getElementById("previewCaption");
+    const photoStatusBadge = document.getElementById("photoStatusBadge");
+    const sampleSpinBtn = document.getElementById("sampleSpinBtn");
+    const spinBtn = document.getElementById("spinBtn");
+    const slotLever = document.getElementById("slotLever");
+    const machineStatus = document.getElementById("machineStatus");
+    const muteBtn = document.getElementById("muteBtn");
+    const openDexBtn = document.getElementById("openDexBtn");
+    const closeDexBtn = document.getElementById("closeDexBtn");
+    const dexModal = document.getElementById("dexModal");
+    const dexContent = document.getElementById("dexContent");
+    const dexProgressText = document.getElementById("dexProgressText");
+    const dexFilterBar = document.getElementById("dexFilterBar");
+
+    const resultSection = document.getElementById("resultSection");
+    const legendaryBanner = document.getElementById("legendaryBanner");
+    const resultTierBadge = document.getElementById("resultTierBadge");
+    const analysisModePill = document.getElementById("analysisModePill");
+    const fixedResultBadge = document.getElementById("fixedResultBadge");
+    const resultSyncRate = document.getElementById("resultSyncRate");
+    const syncBarFill = document.getElementById("syncBarFill");
+    const resultUserImg = document.getElementById("resultUserImg");
+    const resultUserLabel = document.getElementById("resultUserLabel");
+    const resultAnimalCard = document.getElementById("resultAnimalCard");
+    const resultEmoji = document.getElementById("resultEmoji");
+    const resultName = document.getElementById("resultName");
+    const resultOneLiner = document.getElementById("resultOneLiner");
+    const toggleReasonsBtn = document.getElementById("toggleReasonsBtn");
+    const reasonsChevron = document.getElementById("reasonsChevron");
+    const reasonsCollapse = document.getElementById("reasonsCollapse");
+    const reasonsList = document.getElementById("reasonsList");
+    const resultBestMatch = document.getElementById("resultBestMatch");
+    const savePosterBtn = document.getElementById("savePosterBtn");
+    const shareResultBtn = document.getElementById("shareResultBtn");
+    const retryBtn = document.getElementById("retryBtn");
+    const toastEl = document.getElementById("toast");
+
+    /*************************************************************************
+     * 3. MOBILE-SAFE WEB AUDIO API (Auto-resume on first touch)
+     *************************************************************************/
+    let audioCtx = null;
+
+    function unlockMobileAudio() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    // Unlock audio on first user touch/click on mobile browsers (iOS Safari / Chrome)
+    window.addEventListener("touchstart", unlockMobileAudio, { once: true, passive: true });
+    window.addEventListener("click", unlockMobileAudio, { once: true });
+
+    function safePlayTone(freq, duration, type = "square", volume = 0.08, delay = 0) {
+      if (isMuted) return;
+      try {
+        unlockMobileAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const t = audioCtx.currentTime + delay;
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(volume, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + duration);
+      } catch (e) {}
+    }
+
+    function playLeverPull() {
+      safePlayTone(190, 0.08, "sawtooth", 0.09, 0);
+      safePlayTone(125, 0.12, "triangle", 0.1, 0.06);
+    }
+
+    function playSpinTick() {
+      safePlayTone(520 + Math.random() * 170, 0.03, "square", 0.028, 0);
+    }
+
+    function playReelStop(reelIndex) {
+      const f = 240 + reelIndex * 75;
+      safePlayTone(f, 0.1, "triangle", 0.13, 0);
+      safePlayTone(f * 1.5, 0.08, "square", 0.06, 0.05);
+    }
+
+    function playJackpotFanfare(isLegendary) {
+      if (isLegendary) {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.5];
+        notes.forEach((n, i) => {
+          safePlayTone(n, 0.18, "triangle", 0.11, i * 0.085);
+          safePlayTone(n * 0.5, 0.18, "sine", 0.07, i * 0.085);
+        });
+      } else {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => safePlayTone(n, 0.15, "square", 0.065, i * 0.08));
+        safePlayTone(1046.5, 0.36, "triangle", 0.11, 0.34);
+      }
+    }
+
+    muteBtn.addEventListener("click", () => {
+      isMuted = !isMuted;
+      muteBtn.textContent = isMuted ? "🔇" : "🔊";
+      showToast(isMuted ? "🔇 사운드 OFF" : "🔊 아케이드 사운드 ON!");
+    });
+
+    /*************************************************************************
+     * 4. TOAST HELPER
+     *************************************************************************/
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove("opacity-0", "translate-y-2");
+      toastEl.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("opacity-100", "translate-y-0");
+        toastEl.classList.add("opacity-0", "translate-y-2");
+      }, 2400);
+    }
+
+    /*************************************************************************
+     * 5. PHOTO UPLOAD, 64x64 PIXEL FINGERPRINT & CACHE LOCK
+     *************************************************************************/
+    function fnv1aHex(bytes) {
+      let h1 = 0x811c9dc5;
+      let h2 = 0x9e3779b9;
+      for (let i = 0; i < bytes.length; i++) {
+        h1 ^= bytes[i];
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= bytes[i];
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+    }
+
+    async function computeStableImageHash(sourceImg) {
+      const normCanvas = document.createElement("canvas");
+      normCanvas.width = 64;
+      normCanvas.height = 64;
+      const nCtx = normCanvas.getContext("2d");
+      nCtx.drawImage(sourceImg, 0, 0, 64, 64);
+      const rgba = nCtx.getImageData(0, 0, 64, 64).data;
+
+      try {
+        if (window.crypto && window.crypto.subtle && window.crypto.subtle.digest) {
+          const digest = await window.crypto.subtle.digest("SHA-256", rgba.buffer);
+          return Array.from(new Uint8Array(digest))
+            .map(b => b.toString(16).padStart(2, "0"))
+            .join("");
+        }
+      } catch (e) {}
+      return fnv1aHex(rgba);
+    }
+
+    function hashStringToUint(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function getPhotoCache() {
+      try {
+        const raw = localStorage.getItem(PHOTO_CACHE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function savePhotoCacheEntry(imageHash, resultObj) {
+      if (!imageHash || !resultObj || !resultObj.character) return;
+      try {
+        const cache = getPhotoCache();
+        cache[imageHash] = {
+          speciesId: resultObj.character.id,
+          syncRate: resultObj.syncRate,
+          oneLiner: resultObj.oneLiner,
+          reasons: resultObj.reasons,
+          bestMatch: resultObj.bestMatch,
+          isAi: !!resultObj.isAi
+        };
+        localStorage.setItem(PHOTO_CACHE_KEY, JSON.stringify(cache));
+      } catch (e) {}
+    }
+
+    function processImageFile(file) {
+      if (!file || !file.type.startsWith("image/")) {
+        showToast("이미지 파일만 업로드할 수 있어요!");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+          try {
+            const maxDim = 512;
+            let w = img.width;
+            let h = img.height;
+            if (w > h && w > maxDim) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else if (h >= w && h > maxDim) {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+
+            const canvas = document.getElementById("helperCanvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+
+            uploadedImageHash = await computeStableImageHash(img);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+            uploadedImageDataUrl = dataUrl;
+            uploadedImageBase64 = dataUrl.split(",")[1];
+            isSampleMode = false;
+
+            const hasCached = !!getPhotoCache()[uploadedImageHash];
+
+            previewImg.src = dataUrl;
+            uploadPlaceholder.classList.add("hidden");
+            uploadPreviewWrap.classList.remove("hidden");
+            uploadPreviewWrap.classList.add("flex");
+            previewCaption.textContent = hasCached
+              ? "🔒 전에 돌려본 사진! (같은 결과로 고정)"
+              : "✅ 사진 준비 완료! 이제 레버를 당겨주세요";
+            photoStatusBadge.textContent = hasCached ? "🔒 기록 고정됨" : "✅ 사진 준비 완료";
+            photoStatusBadge.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-400/40";
+            machineStatus.textContent = "좋아요! 이제 🎰 레버 당기기 (SPIN!)을 눌러보세요!";
+            showToast(hasCached ? "🔒 전에 돌려본 사진이에요! 같은 결과로 고정됩니다." : "📸 사진 준비 완료! 레버를 당겨보세요!");
+          } catch (err) {
+            showToast("사진 처리 중 오류가 발생했어요. 다른 사진을 선택해 주세요.");
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    photoInput.addEventListener("change", (e) => {
+      if (e.target.files?.[0]) processImageFile(e.target.files[0]);
+      e.target.value = "";
+    });
+
+    function createSampleAvatarDataUrl() {
+      const c = document.createElement("canvas");
+      c.width = 320;
+      c.height = 320;
+      const ctx = c.getContext("2d");
+      const g = ctx.createLinearGradient(0, 0, 320, 320);
+      g.addColorStop(0, "#1e293b");
+      g.addColorStop(1, "#334155");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 320, 320);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "150px sans-serif";
+      ctx.fillText("😎", 160, 155);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "700 22px 'Noto Sans KR', sans-serif";
+      ctx.fillText("SAMPLE MODE", 160, 275);
+      return c.toDataURL("image/png");
+    }
+
+    sampleSpinBtn.addEventListener("click", () => {
+      if (isSpinning) return;
+      isSampleMode = true;
+      uploadedImageDataUrl = createSampleAvatarDataUrl();
+      uploadedImageBase64 = null;
+      uploadedImageHash = "";
+
+      previewImg.src = uploadedImageDataUrl;
+      uploadPlaceholder.classList.add("hidden");
+      uploadPreviewWrap.classList.remove("hidden");
+      uploadPreviewWrap.classList.add("flex");
+      previewCaption.textContent = "🎲 샘플 체험 모드 (매번 랜덤 캐릭터 등장!)";
+      photoStatusBadge.textContent = "🎲 샘플 모드";
+      photoStatusBadge.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-400/40";
+
+      triggerSpin();
+    });
+
+    /*************************************************************************
+     * 6. 3-REEL SLOT MACHINE ENGINE
+     *************************************************************************/
+    const TILE_HEIGHT = 104;
+    const reelWindows = [0, 1, 2].map(i => document.getElementById(`reelWindow${i}`));
+    const reelStrips = [0, 1, 2].map(i => document.getElementById(`reelStrip${i}`));
+    const reelState = [
+      { spinning: false, offset: 0, speed: 24, rafId: null },
+      { spinning: false, offset: 0, speed: 27, rafId: null },
+      { spinning: false, offset: 0, speed: 30, rafId: null }
+    ];
+    let tickInterval = null;
+
+    function createTileHTML(char) {
+      return `
+        <div class="reel-tile">
+          <span class="text-4xl leading-none drop-shadow">${char.emoji}</span>
+          <span class="text-[10px] font-bold text-amber-100 mt-1.5 truncate max-w-full px-1">${char.name}</span>
+        </div>
+      `;
+    }
+
+    function initReels() {
+      const defaults = [CHARACTERS[5], CHARACTERS[15], CHARACTERS[42]]; // 사막여우, 쿼카, 더덕상
+      for (let r = 0; r < 3; r++) {
+        reelStrips[r].innerHTML = createTileHTML(defaults[r]);
+        reelStrips[r].style.transform = "translateY(0px)";
+      }
+    }
+
+    function startAllReels() {
+      for (let r = 0; r < 3; r++) {
+        const items = [];
+        for (let i = 0; i < 24; i++) {
+          items.push(CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)]);
+        }
+        reelStrips[r].innerHTML = items.map(createTileHTML).join("");
+        reelWindows[r].classList.add("reel-blur");
+        reelState[r].spinning = true;
+        reelState[r].offset = 0;
+        reelState[r].speed = 24 + r * 3;
+        animateReel(r);
+      }
+      clearInterval(tickInterval);
+      tickInterval = setInterval(playSpinTick, 95);
+    }
+
+    function animateReel(r) {
+      const st = reelState[r];
+      if (!st.spinning) return;
+      const loopHeight = TILE_HEIGHT * 20;
+      st.offset += st.speed;
+      if (st.offset >= loopHeight) st.offset = st.offset % loopHeight;
+      reelStrips[r].style.transform = `translateY(-${st.offset}px)`;
+      st.rafId = requestAnimationFrame(() => animateReel(r));
+    }
+
+    function stopReelOnCharacter(r, winningChar, dramaticSlowdown = false) {
+      return new Promise((resolve) => {
+        const st = reelState[r];
+        st.spinning = false;
+        if (st.rafId) cancelAnimationFrame(st.rafId);
+
+        const count = dramaticSlowdown ? 8 : 4;
+        const landingItems = [];
+        for (let i = 0; i < count; i++) {
+          landingItems.push(CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)]);
+        }
+        landingItems.push(winningChar);
+
+        reelStrips[r].innerHTML = landingItems.map(createTileHTML).join("");
+        reelStrips[r].style.transition = "none";
+        reelStrips[r].style.transform = "translateY(0px)";
+        void reelStrips[r].offsetHeight;
+
+        const targetY = count * TILE_HEIGHT;
+        const duration = dramaticSlowdown ? 900 : 420;
+        reelWindows[r].classList.remove("reel-blur");
+        reelStrips[r].style.transition = `transform ${duration}ms cubic-bezier(0.16, 1, 0.3, 1)`;
+        reelStrips[r].style.transform = `translateY(-${targetY}px)`;
+
+        setTimeout(() => {
+          reelStrips[r].style.transition = "none";
+          playReelStop(r);
+          resolve();
+        }, duration);
+      });
+    }
+
+    /*************************************************************************
+     * 7. GEMINI VISION API + 12s TIMEOUT + DETERMINISTIC FALLBACK + CACHE LOCK
+     *************************************************************************/
+    function findCharacterByName(nameStr) {
+      if (!nameStr) return null;
+      const norm = String(nameStr).replace(/\s+/g, "").trim();
+      let found = CHARACTERS.find(c => c.name.replace(/\s+/g, "") === norm);
+      if (!found) {
+        found = CHARACTERS.find(c => norm.includes(c.name.replace(/\s+/g, "")) || c.name.replace(/\s+/g, "").includes(norm));
+      }
+      return found || null;
+    }
+
+    function extractJsonSafely(rawText) {
+      if (!rawText) throw new Error("Empty text");
+      let cleaned = rawText.replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim();
+      const firstBrace = cleaned.indexOf("{");
+      const lastBrace = cleaned.lastIndexOf("}");
+      if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+        cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      }
+      return JSON.parse(cleaned);
+    }
+
+    // 등급 확률: NORMAL 45% · RARE 30% · EPIC 17% · LEGENDARY 8%
+    const TIER_WEIGHTS = [["NORMAL", 45], ["RARE", 30], ["EPIC", 17], ["LEGENDARY", 8]];
+    const SHARE_URL = "https://chaesorablue.github.io/animal-jackpot/";
+
+    function pickCharacterBySeed(seed) {
+      let roll = seed % 100;
+      let tier = "NORMAL";
+      for (const [t, w] of TIER_WEIGHTS) {
+        if (roll < w) { tier = t; break; }
+        roll -= w;
+      }
+      const pool = CHARACTERS.filter(c => c.tier === tier);
+      return pool[(seed >>> 7) % pool.length];
+    }
+
+    function buildResultFromSeed(seed) {
+      const char = pickCharacterBySeed(seed);
+      return {
+        character: char,
+        syncRate: 82 + ((seed >>> 16) % 18), // 82% ~ 99%
+        oneLiner: char.subtitle,
+        reasons: char.defaultReasons,
+        bestMatch: char.compatibleMatch,
+        isAi: false,
+        fromCache: false
+      };
+    }
+
+    function buildRandomSampleResult() {
+      return buildResultFromSeed(Math.floor(Math.random() * 4294967295));
+    }
+
+    // 사진은 기기 밖으로 보내지 않아요. 사진 픽셀 지문(해시)으로만 결과를 정해요.
+    async function spinFromPhoto(imageHashStr) {
+      if (isSampleMode || !imageHashStr) {
+        return buildRandomSampleResult();
+      }
+      const cached = getPhotoCache()[imageHashStr];
+      if (cached) {
+        const cachedChar = CHARACTERS.find(c => c.id === cached.speciesId);
+        if (cachedChar) {
+          return {
+            character: cachedChar,
+            syncRate: cached.syncRate,
+            oneLiner: cachedChar.subtitle,
+            reasons: cachedChar.defaultReasons,
+            bestMatch: cachedChar.compatibleMatch,
+            isAi: false,
+            fromCache: true
+          };
+        }
+      }
+      const result = buildResultFromSeed(hashStringToUint(String(imageHashStr)));
+      savePhotoCacheEntry(imageHashStr, result);
+      return result;
+    }
+
+    /*************************************************************************
+     * 8. MAIN SPIN FLOW
+     *************************************************************************/
+    async function triggerSpin() {
+      if (isSpinning) return;
+      if (!uploadedImageDataUrl) {
+        showToast("📸 사진을 올리거나 [샘플로 바로 돌려보기]를 눌러주세요!");
+        uploadBox.classList.add("border-red-400");
+        setTimeout(() => uploadBox.classList.remove("border-red-400"), 900);
+        return;
+      }
+
+      unlockMobileAudio();
+      isSpinning = true;
+      spinBtn.disabled = true;
+      sampleSpinBtn.disabled = true;
+      resultSection.classList.add("hidden");
+      resultSection.classList.remove("flex");
+
+      slotLever.classList.add("lever-pulled");
+      playLeverPull();
+      setTimeout(() => slotLever.classList.remove("lever-pulled"), 380);
+
+      machineStatus.textContent = isSampleMode
+        ? "🎲 샘플 관상 슬롯머신 회전 중..."
+        : "🎰 사진 픽셀로 운명의 릴을 돌리는 중...";
+      startAllReels();
+
+      const minSpin = new Promise(res => setTimeout(res, 1650));
+      const analysis = spinFromPhoto(uploadedImageHash);
+      const [, result] = await Promise.all([minSpin, analysis]);
+
+      currentResult = result;
+      const winChar = result.character;
+
+      machineStatus.textContent = "⚡ 첫 번째 릴 고정!";
+      await stopReelOnCharacter(0, winChar, false);
+
+      await new Promise(res => setTimeout(res, 450));
+      machineStatus.textContent = "🔥 두 번째 릴 일치! 잭팟 직전!!";
+      await stopReelOnCharacter(1, winChar, false);
+
+      await new Promise(res => setTimeout(res, 150));
+      machineStatus.textContent = "🥁 마지막 릴... 두근두근...";
+      await stopReelOnCharacter(2, winChar, true);
+
+      clearInterval(tickInterval);
+
+      const isLegendary = winChar.tier === "LEGENDARY";
+      discoveredIds.add(winChar.id);
+      playJackpotFanfare(isLegendary);
+      launchConfetti(isLegendary);
+
+      machineStatus.textContent = isLegendary
+        ? `🌟 전설의 식물상 [${winChar.name}] 잭팟!! 🌿`
+        : `🎉 777 JACKPOT! [${winChar.name}] 당첨!!`;
+
+      renderResultCard(result);
+
+      isSpinning = false;
+      spinBtn.disabled = false;
+      sampleSpinBtn.disabled = false;
+    }
+
+    spinBtn.addEventListener("click", triggerSpin);
+    slotLever.addEventListener("click", triggerSpin);
+
+    /*************************************************************************
+     * 9. RENDER RESULT CARD
+     *************************************************************************/
+    function renderResultCard(result) {
+      const { character, syncRate, oneLiner, reasons, bestMatch, isAi, fromCache } = result;
+      const tierInfo = TIER_META[character.tier];
+
+      if (character.tier === "LEGENDARY") {
+        legendaryBanner.classList.remove("hidden");
+      } else {
+        legendaryBanner.classList.add("hidden");
+      }
+
+      resultTierBadge.textContent = tierInfo.label;
+      resultTierBadge.className = `px-2.5 py-1 rounded-full text-[11px] font-black tracking-wide ${tierInfo.badgeClass}`;
+
+      if (isAi) {
+        analysisModePill.textContent = "🎰 사진 뽑기";
+        analysisModePill.className = "px-2 py-1 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-200 border border-indigo-400/40";
+      } else {
+        analysisModePill.textContent = "🎰 사진 뽑기";
+        analysisModePill.className = "px-2 py-1 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40";
+      }
+
+      if (fromCache) {
+        fixedResultBadge.classList.remove("hidden");
+      } else {
+        fixedResultBadge.classList.add("hidden");
+      }
+
+      resultSyncRate.textContent = `${syncRate}%`;
+      resultUserImg.src = uploadedImageDataUrl;
+      resultUserLabel.textContent = isSampleMode ? "샘플 도전자" : "도전자";
+      resultAnimalCard.style.background = character.bgGradient;
+      resultEmoji.textContent = character.emoji;
+      resultName.textContent = character.name;
+      resultOneLiner.textContent = `"${oneLiner}"`;
+      resultBestMatch.textContent = bestMatch;
+
+      const icons = ["👀", "📐", "✨"];
+      reasonsList.innerHTML = reasons.map((r, i) => `
+        <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 p-2.5 flex items-start gap-2">
+          <span class="text-sm shrink-0 mt-0.5">${icons[i] || "✨"}</span>
+          <p class="text-xs text-slate-200 leading-relaxed">${r}</p>
+        </div>
+      `).join("");
+
+      reasonsCollapse.classList.remove("open");
+      reasonsChevron.style.transform = "rotate(0deg)";
+
+      resultSection.classList.remove("hidden");
+      resultSection.classList.add("flex");
+
+      updateTossAdForResult(character);
+
+      syncBarFill.style.width = "0%";
+      requestAnimationFrame(() => {
+        setTimeout(() => { syncBarFill.style.width = `${syncRate}%`; }, 80);
+      });
+
+      setTimeout(() => {
+        resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 220);
+    }
+
+    toggleReasonsBtn.addEventListener("click", () => {
+      const open = reasonsCollapse.classList.toggle("open");
+      reasonsChevron.style.transform = open ? "rotate(180deg)" : "rotate(0deg)";
+    });
+
+    retryBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("🎰 레버를 다시 당기거나 새 사진을 올려보세요!");
+    });
+
+    /*************************************************************************
+     * 10. CONFETTI OVERLAY
+     *************************************************************************/
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiRaf = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(isLegendary) {
+      confettiParticles = [];
+      const count = isLegendary ? 105 : 80;
+      const symbols = isLegendary ? ["🌿", "🍃", "✨", "🪙", "🌱"] : ["🪙", "✨", "🎉", "⭐"];
+      const colors = isLegendary
+        ? ["#10b981", "#34d399", "#fbbf24", "#a7f3d0"]
+        : ["#fbbf24", "#f97316", "#f43f5e", "#38bdf8", "#fef08a"];
+
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 240,
+          vx: (Math.random() - 0.5) * 4.8,
+          vy: 2.5 + Math.random() * 4.5,
+          size: 8 + Math.random() * 13,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.16,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          symbol: Math.random() > 0.5 ? symbols[Math.floor(Math.random() * symbols.length)] : null,
+          alpha: 1
+        });
+      }
+
+      if (confettiRaf) cancelAnimationFrame(confettiRaf);
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      let alive = 0;
+      for (const p of confettiParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        if (p.y > confettiCanvas.height * 0.78) p.alpha -= 0.025;
+        if (p.alpha > 0 && p.y < confettiCanvas.height + 40) {
+          alive++;
+          cCtx.save();
+          cCtx.globalAlpha = Math.max(0, p.alpha);
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.rot);
+          if (p.symbol) {
+            cCtx.font = `${p.size + 6}px sans-serif`;
+            cCtx.textAlign = "center";
+            cCtx.textBaseline = "middle";
+            cCtx.fillText(p.symbol, 0, 0);
+          } else {
+            cCtx.fillStyle = p.color;
+            cCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          }
+          cCtx.restore();
+        }
+      }
+      if (alive > 0) {
+        confettiRaf = requestAnimationFrame(animateConfetti);
+      } else {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    /*************************************************************************
+     * 11. 1080x1080 RESULT POSTER DOWNLOAD
+     *************************************************************************/
+    function wrapTextLines(ctx, text, maxWidth) {
+      const words = text.split(" ");
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? cur + " " + w : w;
+        if (ctx.measureText(test).width > maxWidth && cur) {
+          lines.push(cur);
+          cur = w;
+        } else {
+          cur = test;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    savePosterBtn.addEventListener("click", () => {
+      if (!currentResult || !uploadedImageDataUrl) return;
+      const { character, syncRate, oneLiner, reasons } = currentResult;
+      const tierInfo = TIER_META[character.tier];
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1080;
+      const ctx = canvas.getContext("2d");
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1080);
+      bgGrad.addColorStop(0, "#0b1021");
+      bgGrad.addColorStop(1, "#18203c");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      roundRectPath(ctx, 32, 32, 1016, 1016, 44);
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = character.tier === "LEGENDARY" ? "#10b981" : "#fbbf24";
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "900 54px 'Noto Sans KR', sans-serif";
+      ctx.fillText("🎰 애니멀 잭팟 (ANIMAL JACKPOT)", 540, 112);
+
+      ctx.fillStyle = tierInfo.color;
+      ctx.font = "700 32px 'Noto Sans KR', sans-serif";
+      ctx.fillText(`${tierInfo.label}  |  싱크로율 ${syncRate}%`, 540, 168);
+
+      const userImg = new Image();
+      userImg.onload = () => {
+        ctx.save();
+        roundRectPath(ctx, 110, 205, 390, 390, 36);
+        ctx.clip();
+        const scale = Math.max(390 / userImg.width, 390 / userImg.height);
+        const dw = userImg.width * scale;
+        const dh = userImg.height * scale;
+        ctx.drawImage(userImg, 110 + (390 - dw) / 2, 205 + (390 - dh) / 2, dw, dh);
+        ctx.restore();
+
+        roundRectPath(ctx, 110, 205, 390, 390, 36);
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = "#fbbf24";
+        ctx.stroke();
+
+        const cardGrad = ctx.createLinearGradient(580, 205, 970, 595);
+        cardGrad.addColorStop(0, character.tier === "LEGENDARY" ? "#10b981" : "#f97316");
+        cardGrad.addColorStop(1, character.tier === "LEGENDARY" ? "#b45309" : "#9333ea");
+        roundRectPath(ctx, 580, 205, 390, 390, 36);
+        ctx.fillStyle = cardGrad;
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = "#fef08a";
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        ctx.font = "165px sans-serif";
+        ctx.fillText(character.emoji, 775, 425);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 44px 'Noto Sans KR', sans-serif";
+        ctx.fillText(character.name, 775, 545);
+
+        ctx.beginPath();
+        ctx.arc(540, 400, 44, 0, Math.PI * 2);
+        ctx.fillStyle = "#0b1021";
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "#fbbf24";
+        ctx.stroke();
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "900 32px 'Noto Sans KR', sans-serif";
+        ctx.fillText("VS", 540, 412);
+
+        roundRectPath(ctx, 84, 630, 912, 86, 22);
+        ctx.fillStyle = "rgba(251, 191, 36, 0.14)";
+        ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.font = "700 30px 'Noto Sans KR', sans-serif";
+        ctx.fillText(`"${oneLiner}"`, 540, 684);
+
+        roundRectPath(ctx, 84, 740, 912, 245, 24);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.35)";
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "500 24px 'Noto Sans KR', sans-serif";
+        let yCursor = 790;
+        reasons.forEach((reason, i) => {
+          const lines = wrapTextLines(ctx, `${i + 1}. ${reason}`, 840).slice(0, 2);
+          lines.forEach((line, lIdx) => {
+            ctx.fillText(line, 118, yCursor);
+            yCursor += lIdx === 0 && lines.length > 1 ? 32 : 42;
+          });
+        });
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "700 22px 'Noto Sans KR', sans-serif";
+        ctx.fillText("나도 해보기 👉 chaesorablue.github.io/animal-jackpot  (재미용)", 540, 1022);
+
+        const link = document.createElement("a");
+        link.download = `animal-jackpot-${character.name}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast("📥 1080x1080 결과 카드가 저장되었습니다!");
+      };
+      userImg.src = uploadedImageDataUrl;
+    });
+
+    /*************************************************************************
+     * 12. MOBILE NATIVE SHARE (navigator.share -> clipboard fallback)
+     *************************************************************************/
+    function copyTextFallback(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("🔗 단톡방 공유 문구가 복사되었습니다!");
+      } catch (e) {
+        showToast("복사에 실패했어요. 다시 시도해 주세요.");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    shareResultBtn.addEventListener("click", async () => {
+      if (!currentResult) return;
+      const { character, syncRate } = currentResult;
+      const tierLabel = TIER_META[character.tier].label;
+      const shareText = `🎰 애니멀 잭팟 결과! 나 [${character.name} ${character.emoji}] 싱크로율 ${syncRate}% 잭팟 터짐ㅋㅋ (등급: ${tierLabel})\n너는 무슨 상 나올지 해봐 👉`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "🎰 애니멀 잭팟 - 동물상 슬롯머신",
+            text: shareText,
+            url: SHARE_URL
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      copyTextFallback(`${shareText} ${SHARE_URL}`);
+    });
+
+    /*************************************************************************
+     * 13. 50-CHARACTER ENCYCLOPEDIA MODAL
+     *************************************************************************/
+    function renderEncyclopedia(filter = "ALL") {
+      currentDexFilter = filter;
+      dexProgressText.textContent = `이번 세션 발견: ${discoveredIds.size} / ${CHARACTERS.length}`;
+
+      const list = filter === "ALL" ? CHARACTERS : CHARACTERS.filter(c => c.tier === filter);
+      dexContent.innerHTML = list.map(c => {
+        const found = discoveredIds.has(c.id);
+        return `
+          <div class="relative rounded-2xl p-2 border ${found ? 'border-amber-400 bg-slate-800/95' : 'border-slate-700/70 bg-slate-900/75 opacity-85'} flex flex-col items-center text-center">
+            ${c.isNew ? '<span class="absolute top-1 right-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[8px] font-black leading-none shadow">NEW</span>' : ''}
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-2xl mb-1 shadow" style="background: ${c.bgGradient};">
+              ${c.emoji}
+            </div>
+            <span class="text-[11px] font-bold ${found ? 'text-amber-200' : 'text-slate-200'} leading-tight">${c.name}</span>
+            <span class="text-[9.5px] mt-0.5 ${found ? 'text-emerald-300 font-bold' : 'text-slate-500'}">${found ? '✅ 발견!' : c.tier}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    dexFilterBar.addEventListener("click", (e) => {
+      const btn = e.target.closest(".dex-tab");
+      if (!btn) return;
+      const filter = btn.getAttribute("data-filter");
+      dexFilterBar.querySelectorAll(".dex-tab").forEach(b => {
+        b.className = "dex-tab px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 shrink-0";
+      });
+      btn.className = "dex-tab px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950 shrink-0";
+      renderEncyclopedia(filter);
+    });
+
+    openDexBtn.addEventListener("click", () => {
+      renderEncyclopedia(currentDexFilter);
+      dexModal.classList.remove("hidden");
+      dexModal.classList.add("flex");
+    });
+
+    closeDexBtn.addEventListener("click", () => {
+      dexModal.classList.add("hidden");
+      dexModal.classList.remove("flex");
+    });
+
+    dexModal.addEventListener("click", (e) => {
+      if (e.target === dexModal) {
+        dexModal.classList.add("hidden");
+        dexModal.classList.remove("flex");
+      }
+    });
+
+    /*************************************************************************
+     * 14. TOSS SHARELINK AD BANNER (링크는 HTML에 고정)
+     *************************************************************************/
+    const tossAdTitle = document.getElementById("tossAdTitle");
+    function applyTossAdConfig() {}
+    function updateTossAdForResult(character) {
+      if (!character) return;
+      const label = character.name.endsWith("상") ? character.name : `${character.name}상`;
+      tossAdTitle.textContent = `${character.emoji} 결과 기념, 팬더 마스크팩 🐼`;
+    }
+
+    window.addEventListener("load", () => {
+      initReels();
+      applyTossAdConfig();
+    });
+  </script>
+</body>
+</html>
